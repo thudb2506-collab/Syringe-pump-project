@@ -173,8 +173,7 @@ Developed at the **Department of Biomedical Engineering, International Universit
 
 * **Đặng Bảo Thư** ([@thudb2506-collab](https://github.com/thudb2506-collab))
 * **Lê Trần Bảo Anh** ([@AnnaLe-git](https://github.com/AnnaLe-git))
-* **Nguyễn Võ Tâm Bình** ([xxxx))
-
+* **Nguyễn Võ Tâm Bình** ([@tbinh1806](https://github.com/tbinh1806))
 ---
 
 ## Prior Work and References
