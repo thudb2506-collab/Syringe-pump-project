@@ -113,7 +113,7 @@ There are three ways to control **Syringe Pump Pro**:
 | :--- | :---: | :---: | :---: |
 | **5 mL** | `11.81 mm` *(or `11.53 mm` post-gravimetric)* | `33.65 mm` *(or `24.08 mm` w/ nut offset)* | `79.03 mm` *(or `69.46 mm` w/ nut offset)* |
 | **10 mL** | `16.04 mm` *(or `15.84 mm` post-gravimetric)* | `17.02 mm` | `77.32 mm` *(or `67.75 mm` w/ nut offset)* |
-| **20 mL** | `20.10 mm` | `5.49 mm` | Disabled (manual stop) |
+| **20 mL** | `20.10 mm` | `5.49 mm` | Disabled — high stall risk ([see Known Limitations](#known-limitations--future-improvements)) |
 
 > *Fine-tuning:* Run gravimetric tests by weighing dispensed water (`1 g ≈ 1 mL` at room temperature) and adjust the volumetric correction factor via `CAL <factor>` in Serial Monitor, or update the `SYR[]` inner diameter directly in firmware.
 
@@ -142,7 +142,21 @@ There are three ways to control **Syringe Pump Pro**:
 * **Modifying Hardware / PCBs:** Inspect or regenerate fabrication outputs from the Gerber packages in `hardware/pcb/`.
 
 ---
+## Known Limitations & Future Improvements
 
+During hardware prototyping and benchtop validation, two mechanical/electromechanical limitations were identified:
+
+### 1. Positioning Offset During Syringe Loading & Direction Reversal
+* **Observation:** When parking the carriage to mount a syringe or jogging back and forth to engage the plunger (`LOAD5` / `LOAD10` / `LOAD20`), the pusher block occasionally stops slightly short of or past the exact plunger contact position.
+* **Root Cause:** Mechanical backlash in the T8x8 lead-screw nut, slight flex in the 3D-printed carriage brackets, dimensional tolerances between syringe batches, and open-loop step positioning prior to mechanical zeroing.
+* **Current Workaround:** Fine-tune plunger contact manually using the **`JOG ±5 mm`** controls (or Serial `JOG <mm>`) before starting an infusion, and recalibrate stored offsets on the fly with `SETORG` / `SETOFF5` / `SETOFF10`.
+* **Planned Fix:** Integrate a dedicated physical endstop switch for deterministic homing, replace the standard brass nut with an anti-backlash POM/spring-loaded nut, and implement closed-loop position correction using the AS5600 magnetic encoder.
+
+### 2. Stalling / Jamming Under Load with 20 mL Syringes
+* **Observation:** While 5 mL and 10 mL syringes operate reliably, infusing with a **20 mL syringe** generates excessive axial resistance, causing the stepper motor to stall or jam.
+* **Root Cause:** For a given fluid back-pressure $P$, required linear thrust scales with the plunger cross-sectional area ($F = P \cdot \pi d^2 / 4$). A 20 mL syringe (`ID = 20.10 mm`) has nearly **2.9× the cross-sectional area** of a 5 mL syringe (`ID = 11.81 mm`) plus higher rubber-stopper static friction. Combined with a high-lead **T8x8 lead screw (`8.0 mm/rev`)**—which favors linear speed over mechanical advantage—the required torque exceeds the current NEMA17 + TMC2209 torque ceiling.
+* **Current Workaround:** Limit routine automated operation to **5 mL and 10 mL syringes** (automated `ENDPOS` travel is intentionally disabled for 20 mL in firmware).
+* **Planned Fix:** Upgrade to a finer-pitch lead screw (e.g., **T8x2**, `2.0 mm/rev`, providing **4× higher axial thrust** at the same motor torque), use a higher-torque or planetary-geared NEMA17 motor, and optimize TMC2209 `Vref` current tuning with active driver cooling.
 ## Safety Considerations
 
 Please review the [MIT License](LICENSE) before building, modifying, or deploying this system.
