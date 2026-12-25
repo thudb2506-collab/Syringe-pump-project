@@ -158,7 +158,8 @@ Please review the [MIT License](LICENSE) before building, modifying, or deployin
 Developed at the **Department of Biomedical Engineering, International University – Vietnam National University Ho Chi Minh City (VNU-HCM)** by:
 
 * **Đặng Bảo Thư** ([@thudb2506-collab](https://github.com/thudb2506-collab))
-* **Anna Lê** ([@AnnaLe-git](https://github.com/AnnaLe-git))
+* **Lê Trần Bảo Anh** ([@AnnaLe-git](https://github.com/AnnaLe-git))
+* **Nguyễn Võ Tâm Bình** ([xxxx))
 
 ---
 
